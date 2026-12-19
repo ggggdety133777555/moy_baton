@@ -82,7 +82,6 @@ PROFILES_FILE = Path(os.getenv("PROFILES_FILE") or Path(__file__).with_name("pro
  
 MODES = {"mode_zb": "Zero Build", "mode_build": "Строительный"}
  
-# Тексты кнопок под полем ввода
 BTN_FACT, BTN_JOKE, BTN_HELP = "📚 Факт", "😄 Шутка", "📋 Помощь"
 BTN_SAVE, BTN_PROFILE = "💾 Сохранить данные", "👤 Мой профиль"
 MENU_REGEX = "^(" + "|".join([BTN_FACT, BTN_JOKE, BTN_HELP, BTN_SAVE, BTN_PROFILE]) + ")$"
@@ -144,7 +143,7 @@ async def about(update: Update, context: ContextTypes.DEFAULT_TYPE)-> None:
 f"Привет этого бота создал {name},\n\n"
  ему {age} лет.\n"
    и его хобби {hobby},\n
-     я работаю на серверах pythonanywhere")  
+   я работаю на серверах pythonanywhere")  
  
 async def fact(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     await update.effective_message.reply_text(
@@ -309,7 +308,7 @@ def main() -> None:
     app.add_handler(CommandHandler("profile", profile))
     app.add.handler(commandHandler("about", about))
     app.add_handler(CallbackQueryHandler(button, pattern="^(fact|joke|help|profile)$"))
-    # Слово fact без слеша, регистр не важен
+    
     app.add_handler(MessageHandler(filters.Regex(r"(?i)^\s*fact\s*$"), fact))
     # Нажатия на кнопки под полем ввода (они отправляют свой текст)
     app.add_handler(MessageHandler(filters.Regex(f"^{BTN_FACT}$"), fact))
