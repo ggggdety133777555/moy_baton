@@ -27,10 +27,9 @@ from telegram.ext import (
 warnings.filterwarnings("ignore", message=".*per_message=False.*")
  
 # Настройки берутся из файла .env рядом с bot.py (или из переменных окружения)
-import os
 load_dotenv()
 
-TOKEN = os.getenv("BOT_TOKEN",).strip()
+TOKEN = os.getenv("BOT_TOKEN", "").strip()
  
 FACTS = [
     "Fortnite разработала компания Epic Games. Игра вышла 25 июля 2017 года как кооперативный режим «Сражение с Бурей» (Save the World).",
@@ -138,12 +137,13 @@ name="Даниэль"
 age=12
 hobby="заниматся джиу-джитсу"
 
-async def about(update: Update, context: ContextTypes.DEFAULT_TYPE)-> None:
+async def about(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     await update.effective_message.reply_text(
-f"Привет этого бота создал {name},\n\n"
- ему {age} лет.\n"
-   и его хобби {hobby},\n
-   я работаю на серверах pythonanywhere")  
+        f"Привет! Этого бота создал {name}.\n\n"
+        f"Ему {age} лет.\n"
+        f"Его хобби: {hobby}.\n"
+        "Я работаю на серверах pythonanywhere."
+    )
  
 async def fact(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     await update.effective_message.reply_text(
@@ -306,7 +306,7 @@ def main() -> None:
     app.add_handler(CommandHandler("joke", joke))
     app.add_handler(CommandHandler("help", help_command))
     app.add_handler(CommandHandler("profile", profile))
-    app.add.handler(commandHandler("about", about))
+    app.add_handler(CommandHandler("about", about))
     app.add_handler(CallbackQueryHandler(button, pattern="^(fact|joke|help|profile)$"))
     
     app.add_handler(MessageHandler(filters.Regex(r"(?i)^\s*fact\s*$"), fact))
