@@ -135,7 +135,16 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
         "Все команды: /help",
         reply_markup=MENU,
     )
- 
+name="Даниэль"
+age=12
+hobby="заниматся джиу-джитсу"
+
+async def about(update: Update, context: ContextTypes.DEFAULT_TYPE)-> None:
+    await update.effective_message.reply_text(
+f"Привет этого бота создал {name},\n\n"
+ ему {age} лет.\n"
+   и его хобби {hobby},\n
+     я работаю на серверах pythonanywhere")  
  
 async def fact(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     await update.effective_message.reply_text(
@@ -298,6 +307,7 @@ def main() -> None:
     app.add_handler(CommandHandler("joke", joke))
     app.add_handler(CommandHandler("help", help_command))
     app.add_handler(CommandHandler("profile", profile))
+    app.add.handler(commandHandler("about", about))
     app.add_handler(CallbackQueryHandler(button, pattern="^(fact|joke|help|profile)$"))
     # Слово fact без слеша, регистр не важен
     app.add_handler(MessageHandler(filters.Regex(r"(?i)^\s*fact\s*$"), fact))
