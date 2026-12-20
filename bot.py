@@ -1,3 +1,4 @@
+import random
 import json
 import logging
 import os
@@ -27,9 +28,16 @@ from telegram.ext import (
 warnings.filterwarnings("ignore", message=".*per_message=False.*")
  
 # Настройки берутся из файла .env рядом с bot.py (или из переменных окружения)
+<<<<<<< HEAD
 load_dotenv()
 
 TOKEN = os.getenv("BOT_TOKEN", "").strip()
+=======
+import os
+load_dotenv()
+
+TOKEN = os.getenv("BOT_TOKEN",).strip()
+>>>>>>> 15f487bc36540ae7603257bd82cae9d5a975cc1d
  
 FACTS = [
     "Fortnite разработала компания Epic Games. Игра вышла 25 июля 2017 года как кооперативный режим «Сражение с Бурей» (Save the World).",
@@ -81,6 +89,10 @@ PROFILES_FILE = Path(os.getenv("PROFILES_FILE") or Path(__file__).with_name("pro
  
 MODES = {"mode_zb": "Zero Build", "mode_build": "Строительный"}
  
+<<<<<<< HEAD
+=======
+# Тексты кнопок под полем ввода
+>>>>>>> 15f487bc36540ae7603257bd82cae9d5a975cc1d
 BTN_FACT, BTN_JOKE, BTN_HELP = "📚 Факт", "😄 Шутка", "📋 Помощь"
 BTN_SAVE, BTN_PROFILE = "💾 Сохранить данные", "👤 Мой профиль"
 MENU_REGEX = "^(" + "|".join([BTN_FACT, BTN_JOKE, BTN_HELP, BTN_SAVE, BTN_PROFILE]) + ")$"
@@ -133,6 +145,7 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
         "Все команды: /help",
         reply_markup=MENU,
     )
+
 name="Даниэль"
 age=12
 hobby="заниматся джиу-джитсу"
@@ -144,6 +157,9 @@ async def about(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
         f"Его хобби: {hobby}.\n"
         "Я работаю на серверах pythonanywhere."
     )
+=======
+ 
+
  
 async def fact(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     await update.effective_message.reply_text(
@@ -307,8 +323,9 @@ def main() -> None:
     app.add_handler(CommandHandler("help", help_command))
     app.add_handler(CommandHandler("profile", profile))
     app.add_handler(CommandHandler("about", about))
+    app.add_handler(CommandHandler("game", game))
     app.add_handler(CallbackQueryHandler(button, pattern="^(fact|joke|help|profile)$"))
-    
+    # Слово fact без слеша, регистр не важен
     app.add_handler(MessageHandler(filters.Regex(r"(?i)^\s*fact\s*$"), fact))
     # Нажатия на кнопки под полем ввода (они отправляют свой текст)
     app.add_handler(MessageHandler(filters.Regex(f"^{BTN_FACT}$"), fact))
