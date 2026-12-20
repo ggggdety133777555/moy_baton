@@ -99,6 +99,9 @@ MENU = ReplyKeyboardMarkup(
     [[BTN_FACT, BTN_JOKE], [BTN_SAVE, BTN_PROFILE], [BTN_HELP]],
     resize_keyboard=True,
 )
+
+# Загаданные числа для активных игр (по одному числу на каждого пользователя)
+games: dict[int, int] = {}
  
  
 def load_profiles() -> dict:
@@ -155,6 +158,10 @@ async def start_game(update, context):
     secret = random.randint(1, 1000)     
     games[user_id] = secret
     await update.message.reply_text("я загадал число от 1 до 1000 yгадай")
+
+
+async def game(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    await start_game(update, context)
  
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     await update.effective_message.reply_text(
@@ -355,9 +362,9 @@ def main() -> None:
     app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, unknown))
     app.add_handler(MessageHandler(filters.TEXT, check_guess))
 
-print("Бот запущен. Для остановки нажмите Ctrl+C")
-app.run_polling()
- 
- 
+    print("Бот запущен. Для остановки нажмите Ctrl+C")
+    app.run_polling()
+
+
 if __name__ == "__main__":
     main()
