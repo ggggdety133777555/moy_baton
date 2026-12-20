@@ -362,7 +362,7 @@ def main() -> None:
     app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, unknown))
     app.add_handler(MessageHandler(filters.TEXT, check_guess))
 
-    print("Бот запущен. Для остановки нажмите Ctrl+C")
+    print("Бот запущен. Для остановки нажмите Ctrl+Cgit")
     app.run_polling()
 
 
