@@ -28,16 +28,16 @@ from telegram.ext import (
 warnings.filterwarnings("ignore", message=".*per_message=False.*")
  
 # Настройки берутся из файла .env рядом с bot.py (или из переменных окружения)
-<<<<<<< HEAD
+
 load_dotenv()
 
 TOKEN = os.getenv("BOT_TOKEN", "").strip()
-=======
+
 import os
 load_dotenv()
 
 TOKEN = os.getenv("BOT_TOKEN",).strip()
->>>>>>> 15f487bc36540ae7603257bd82cae9d5a975cc1d
+
  
 FACTS = [
     "Fortnite разработала компания Epic Games. Игра вышла 25 июля 2017 года как кооперативный режим «Сражение с Бурей» (Save the World).",
@@ -89,10 +89,7 @@ PROFILES_FILE = Path(os.getenv("PROFILES_FILE") or Path(__file__).with_name("pro
  
 MODES = {"mode_zb": "Zero Build", "mode_build": "Строительный"}
  
-<<<<<<< HEAD
-=======
-# Тексты кнопок под полем ввода
->>>>>>> 15f487bc36540ae7603257bd82cae9d5a975cc1d
+
 BTN_FACT, BTN_JOKE, BTN_HELP = "📚 Факт", "😄 Шутка", "📋 Помощь"
 BTN_SAVE, BTN_PROFILE = "💾 Сохранить данные", "👤 Мой профиль"
 MENU_REGEX = "^(" + "|".join([BTN_FACT, BTN_JOKE, BTN_HELP, BTN_SAVE, BTN_PROFILE]) + ")$"
@@ -134,7 +131,30 @@ def keyboard() -> InlineKeyboardMarkup:
             [InlineKeyboardButton(BTN_HELP, callback_data="help")],
         ]
     )
- 
+
+async def check_guess(update, context):
+    user_id = update.effective_user.id
+    if user_id not in games:
+        return                           
+    text = update.message.text
+    if not text.isdigit():                
+        await update.message.reply_text("это не число мешок, попробуй ещё раз")
+        return
+    guess = int(text)
+    secret = games[user_id]
+    if guess < secret:
+        await update.message.reply_text("больше")
+    elif guess > secret:
+        await update.message.reply_text("меньше")
+    else:
+        await update.message.reply_text("🎉 Молодец, угадал!")
+        del games[user_id]               
+
+async def start_game(update, context):
+    user_id = update.effective_user.id
+    secret = random.randint(1, 1000)     
+    games[user_id] = secret
+    await update.message.reply_text("я загадал число от 1 до 1000 yгадай")
  
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     await update.effective_message.reply_text(
@@ -157,7 +177,7 @@ async def about(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
         f"Его хобби: {hobby}.\n"
         "Я работаю на серверах pythonanywhere."
     )
-=======
+
  
 
  
@@ -325,17 +345,18 @@ def main() -> None:
     app.add_handler(CommandHandler("about", about))
     app.add_handler(CommandHandler("game", game))
     app.add_handler(CallbackQueryHandler(button, pattern="^(fact|joke|help|profile)$"))
-    # Слово fact без слеша, регистр не важен
+    
     app.add_handler(MessageHandler(filters.Regex(r"(?i)^\s*fact\s*$"), fact))
-    # Нажатия на кнопки под полем ввода (они отправляют свой текст)
+    
     app.add_handler(MessageHandler(filters.Regex(f"^{BTN_FACT}$"), fact))
     app.add_handler(MessageHandler(filters.Regex(f"^{BTN_JOKE}$"), joke))
     app.add_handler(MessageHandler(filters.Regex(f"^{BTN_HELP}$"), help_command))
     app.add_handler(MessageHandler(filters.Regex(f"^{BTN_PROFILE}$"), profile))
     app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, unknown))
- 
-    print("Бот запущен. Для остановки нажмите Ctrl+C")
-    app.run_polling()
+    app.add_handler(MessageHandler(filters.TEXT, check_guess))
+
+print("Бот запущен. Для остановки нажмите Ctrl+C")
+app.run_polling()
  
  
 if __name__ == "__main__":
