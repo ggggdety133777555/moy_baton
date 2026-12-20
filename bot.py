@@ -159,6 +159,11 @@ async def start_game(update, context):
     games[user_id] = secret
     await update.message.reply_text("я загадал число от 1 до 1000 yгадай")
 
+async def handle_text(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    user_id = update.effective_user.id
+    if user_id in games:
+        await check_guess(update, context)
+        return
 
 async def game(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     await start_game(update, context)
@@ -267,7 +272,14 @@ async def save_playtime(update: Update, context: ContextTypes.DEFAULT_TYPE) -> i
         ),
     )
     return MODE
- 
+
+async def handle_text(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    user_id = update.effective_user.id
+    if user_id in games:
+        await check_guess(update, context)
+        return
+    await unknown(update, context)
+
  
 async def save_mode(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int:
     query = update.callback_query
@@ -304,12 +316,15 @@ async def button(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     handler = handlers.get(query.data)
     if handler:
         await handler(update, context)
- 
- 
+
+
 async def unknown(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    await update.effective_message.reply_text("Напиши fact, чтобы узнать факт, или /help 📋")
- 
- 
+    await update.effective_message.reply_text(
+        "Я не понял это сообщение. Напиши /help, чтобы увидеть доступные команды.",
+        reply_markup=MENU,
+    )
+
+
 def main() -> None:
     if not TOKEN:
         raise SystemExit(
@@ -359,8 +374,10 @@ def main() -> None:
     app.add_handler(MessageHandler(filters.Regex(f"^{BTN_JOKE}$"), joke))
     app.add_handler(MessageHandler(filters.Regex(f"^{BTN_HELP}$"), help_command))
     app.add_handler(MessageHandler(filters.Regex(f"^{BTN_PROFILE}$"), profile))
+    app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, check_guess))
     app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, unknown))
-    app.add_handler(MessageHandler(filters.TEXT, check_guess))
+    app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, handle_text))
+
 
     print("Бот запущен. Для остановки нажмите Ctrl+Cgit")
     app.run_polling()
